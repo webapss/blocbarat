@@ -42,6 +42,11 @@
   .utama { width: 100%; padding: 15px; margin-right: 0; font-weight: 600; }
   video { display: block; width: 100%; max-height: 55vh; object-fit: cover; margin-bottom: 12px; border-radius: 20px; background: #000; transform: scaleX(-1); }
   nav { display: flex; flex-wrap: wrap; }
+  details { grid-column: 1 / -1; border: 1px solid #c3d6d3; border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; background: #f6faf9; }
+  summary { cursor: pointer; font-weight: 600; }
+  details > label { display: inline-block; width: calc(50% - 8px); margin: 8px 8px 0 0; font-size: .85rem; vertical-align: top; }
+  details input, details select { margin: 4px 0 0; }
+  input[type=checkbox] { width: auto; margin: 0 8px 0 0; }
   fieldset { border: 1px solid #c3d6d3; border-radius: 12px; margin: 0 0 12px; }
   .tabel { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 12px; }
@@ -106,7 +111,7 @@
       <button onclick="menu('mLokasi')">Lokasi</button>
       <button onclick="menu('mAdmin')">Administrator</button>
       <button onclick="menu('mSekolah')">Identitas</button>
-      <button onclick="menu('mTukin')">TUKIN</button>
+      <button id="bTukin" onclick="menu('mTukin')">TUKIN</button>
       <button onclick="menu('mBackup')">Backup data</button>
       <button id="bLisensi" class="hide" onclick="menu('mLisensi')">Lisensi</button>
     </nav><button class="alt" onclick="logout()">Keluar</button></aside>
@@ -126,7 +131,7 @@
     <p><button class="alt" onclick="template()">Unduh format Excel</button>
     <label>Unggah data pegawai (.xlsx) <input type="file" accept=".xlsx,.xls" onchange="impor(this)"></label></p>
     <h2>Unduh semua data pegawai</h2>
-    <fieldset id="cp"><legend>Pengaturan cetak</legend><label>Orientasi <select id="cporientasi"><option>Potret</option><option>Lanskap</option></select></label><label>Kertas <select id="cpkertas"><option>A4</option><option>F4</option></select></label><label>Margin kiri (cm) <input id="cpkiri" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin kanan (cm) <input id="cpkanan" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin atas (cm) <input id="cpatas" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin bawah (cm) <input id="cpbawah" type="number" min="0" max="5" step="0.1" value="1"></label></fieldset>
+    <details id="cp"><summary>Pengaturan cetak</summary><label>Orientasi <select id="cporientasi"><option>Potret</option><option>Lanskap</option></select></label><label>Kertas <select id="cpkertas"><option>A4</option><option>F4</option></select></label><label>Margin kiri (cm) <input id="cpkiri" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin kanan (cm) <input id="cpkanan" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin atas (cm) <input id="cpatas" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin bawah (cm) <input id="cpbawah" type="number" min="0" max="5" step="0.1" value="1"></label></details>
     <button onclick="unduhPegawai('xlsx')">Unduh Excel</button>
     <button onclick="unduhPegawai('pdf')">Unduh PDF</button>
     <div class="tabel"><table id="tGuru"></table></div>
@@ -139,7 +144,7 @@
     <button onclick="simpanJadwal()">Simpan jadwal</button>
     <h2>Unduh jadwal bulanan (semua shift)</h2>
     <input id="jBulan" type="month">
-    <fieldset id="cj"><legend>Pengaturan cetak</legend><label>Orientasi <select id="cjorientasi"><option>Potret</option><option>Lanskap</option></select></label><label>Kertas <select id="cjkertas"><option>A4</option><option>F4</option></select></label><label>Margin kiri (cm) <input id="cjkiri" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin kanan (cm) <input id="cjkanan" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin atas (cm) <input id="cjatas" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin bawah (cm) <input id="cjbawah" type="number" min="0" max="5" step="0.1" value="1"></label></fieldset>
+    <details id="cj"><summary>Pengaturan cetak</summary><label>Orientasi <select id="cjorientasi"><option>Potret</option><option>Lanskap</option></select></label><label>Kertas <select id="cjkertas"><option>A4</option><option>F4</option></select></label><label>Margin kiri (cm) <input id="cjkiri" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin kanan (cm) <input id="cjkanan" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin atas (cm) <input id="cjatas" type="number" min="0" max="5" step="0.1" value="1"></label><label>Margin bawah (cm) <input id="cjbawah" type="number" min="0" max="5" step="0.1" value="1"></label></details>
     <button onclick="unduhJadwal()">Unduh jadwal PDF</button>
     <h1>Hari libur</h1>
     <input id="lTgl" type="date">
@@ -152,7 +157,7 @@
     <p>Tiap kotak tanggal: jam masuk (atas) dan jam pulang (bawah). (T) = terlambat, I = izin, S = sakit, A = alpa, L = libur.</p>
     <input id="bulan" type="month">
     <button onclick="lihatBulanan()">Tampilkan</button>
-    <fieldset id="cb"><legend>Pengaturan cetak</legend><label>Orientasi <select id="cborientasi"><option>Lanskap</option><option>Potret</option></select></label><label>Kertas <select id="cbkertas"><option>A4</option><option>F4</option></select></label><label>Margin kiri (cm) <input id="cbkiri" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin kanan (cm) <input id="cbkanan" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin atas (cm) <input id="cbatas" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin bawah (cm) <input id="cbbawah" type="number" min="0" max="5" step="0.1" value="1.5"></label></fieldset>
+    <details id="cb"><summary>Pengaturan cetak</summary><label>Orientasi <select id="cborientasi"><option>Lanskap</option><option>Potret</option></select></label><label>Kertas <select id="cbkertas"><option>A4</option><option>F4</option></select></label><label>Margin kiri (cm) <input id="cbkiri" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin kanan (cm) <input id="cbkanan" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin atas (cm) <input id="cbatas" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin bawah (cm) <input id="cbbawah" type="number" min="0" max="5" step="0.1" value="1.5"></label></details>
     <button class="alt" onclick="unduhBulanan('xlsx')">Unduh Excel</button>
     <button class="alt" onclick="unduhBulanan('pdf')">Unduh PDF</button>
     <div class="tabel"><table id="tBulan"></table></div>
@@ -162,7 +167,7 @@
     <label>Dari <input id="dari" type="date"></label>
     <label>Sampai <input id="sampai" type="date"></label>
     <button onclick="lihat()">Tampilkan</button>
-    <fieldset id="ch"><legend>Pengaturan cetak</legend><label>Orientasi <select id="chorientasi"><option>Potret</option><option>Lanskap</option></select></label><label>Kertas <select id="chkertas"><option>A4</option><option>F4</option></select></label><label>Margin kiri (cm) <input id="chkiri" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin kanan (cm) <input id="chkanan" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin atas (cm) <input id="chatas" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin bawah (cm) <input id="chbawah" type="number" min="0" max="5" step="0.1" value="1.5"></label></fieldset>
+    <details id="ch"><summary>Pengaturan cetak</summary><label>Orientasi <select id="chorientasi"><option>Potret</option><option>Lanskap</option></select></label><label>Kertas <select id="chkertas"><option>A4</option><option>F4</option></select></label><label>Margin kiri (cm) <input id="chkiri" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin kanan (cm) <input id="chkanan" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin atas (cm) <input id="chatas" type="number" min="0" max="5" step="0.1" value="1.5"></label><label>Margin bawah (cm) <input id="chbawah" type="number" min="0" max="5" step="0.1" value="1.5"></label></details>
     <button class="alt" onclick="unduh('xlsx')">Unduh Excel</button>
     <button class="alt" onclick="unduh('pdf')">Unduh PDF</button>
     <div class="tabel"><table id="tHarian"></table></div>
@@ -202,6 +207,8 @@
       <input id="tNama" placeholder="Nama Kepala">
       <input id="tNip" inputmode="numeric" placeholder="NIP Kepala (jika ada)">
       <button onclick="simpanAtasan()">Simpan data atasan</button>
+      <h1>Fitur</h1>
+      <label><input id="fTukin" type="checkbox" onchange="simpanFitur()">Aktifkan menu TUKIN</label>
       <h1>Password layar penuh</h1>
       <input id="kPass" type="password" placeholder="Password baru (min. 4 karakter)">
       <button onclick="simpanKunci()">Simpan password layar</button>
@@ -264,7 +271,7 @@
 
   const info = t => { $('pesan').textContent = t; if (t) scrollTo(0, 0); };
   // GANTI dengan URL deployment Apps Script (berakhiran /exec)
-  const API_URL = 'https://script.google.com/macros/s/AKfycbyT9eiECty_KinPf6e0uLalbRs3hcAyLPjVAQMq6vJd54MczLRSaU3Yc8XpqbjnZdB2/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxCxckSDlxka-g0akmPYK7r0j8ihxA37Ig_GsuvG4vuQr4-I2TX5ujAN9vl95UfQ8ig/exec';
   async function panggil(fn, ...args) {
     info('Memproses…');
     let h;
@@ -410,10 +417,10 @@
     formAdmin();
     const gagal = [];
     for (const [nama, fn, gambar] of [
-      ['versi', 'versi', v => { if (v !== 21) throw new Error('versi lama'); }],
+      ['versi', 'versi', v => { if (v !== 22) throw new Error('versi lama'); }],
       ['data guru', 'daftarGuru', gambarGuru], ['jadwal', 'getJadwal', gambarJadwal],
       ['lokasi', 'getLokasi', gambarLokasi], ['hari libur', 'getLibur', gambarLibur],
-      ['administrator', 'daftarAdmin', gambarAdmin], ['data atasan', 'getAtasan', isiAtasan]]) {
+      ['administrator', 'daftarAdmin', gambarAdmin], ['data atasan', 'getAtasan', isiAtasan], ['fitur', 'getFitur', terapkanFitur]]) {
       try { gambar(await panggil(fn, ...(fn === 'versi' ? [] : [token]))); }
       catch (e) { gagal.push(`${nama} (${e.message})`); }
     }
@@ -798,6 +805,15 @@
     } catch (e) { tutupFoto(); }
   }
   function tutupFoto() { $('pratinjau').classList.add('hide'); }
+  function terapkanFitur(f) {
+    $('fTukin').checked = f.tukin;
+    $('bTukin').classList.toggle('hide', !f.tukin);
+    if (!f.tukin && !$('mTukin').classList.contains('hide')) menu('mGuru');
+  }
+  async function simpanFitur() {
+    terapkanFitur(await panggil('setFitur', token, $('fTukin').checked));
+    info($('fTukin').checked ? 'Menu TUKIN diaktifkan.' : 'Menu TUKIN dinonaktifkan.');
+  }
   function simpanFile(f) {
     const a = document.createElement('a');
     a.href = `data:${f.tipe};base64,${f.data}`;
