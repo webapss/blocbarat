@@ -3,37 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>e-Presensi Pegawai</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer>
- (function(){
-if(window.__ep)return;
-var md=navigator.mediaDevices, orig=md&&md.getUserMedia&&md.getUserMedia.bind(md);
-var ep=window.__ep={facing:'user'};
-function force(c){
-  if(c&&c.video){var v=typeof c.video==='object'?Object.assign({},c.video):{};
-    delete v.deviceId; v.facingMode=ep.facing; c=Object.assign({},c,{video:v});}
-  return c;
-}
-if(orig)md.getUserMedia=function(c){return orig(force(c));};
-ep.set=function(f){
-  ep.facing=f;
-  if(orig)document.querySelectorAll('video').forEach(function(el){
-    if(!el.srcObject)return;
-    el.srcObject.getVideoTracks().forEach(function(t){t.stop();});
-    orig(force({video:true})).then(function(s){el.srcObject=s;el.play();}).catch(function(){});
-  });
-  for(var i=0;i<window.frames.length;i++)window.frames[i].postMessage({epCam:f},'*');
-};
-addEventListener('message',function(e){
-  if(e.data&&(e.data.epCam==='user'||e.data.epCam==='environment'))ep.set(e.data.epCam);
-});
-})();
-</script>
+<title>Presensi Pegawai</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(160deg, #e6f1ef, #f8faf9 60%); color: #12312f; }
   main { width: 100%; max-width: 480px; margin: auto; padding: clamp(10px, 3vw, 24px); }
-  main.lebar { max-width: 1200px; }
+  main.lebar { max-width: 1400px; }
+  .app { display: flex; gap: 16px; align-items: flex-start; }
+  #samping { flex: 0 0 210px; position: sticky; top: 12px; background: #fff; border-radius: 20px; padding: 14px; box-shadow: 0 6px 20px #0f5e5614; max-height: calc(100vh - 24px); overflow: auto; }
+  #samping nav { flex-direction: column; }
+  #samping button { width: 100%; text-align: left; margin: 0 0 6px; }
+  #samping #siapa { font-size: .85rem; color: #557a76; margin: 0 0 10px; word-break: break-word; }
+  .konten { flex: 1; min-width: 0; background: #fff; border-radius: 20px; padding: clamp(12px, 3vw, 24px); box-shadow: 0 6px 20px #0f5e5614; }
+  .konten > div:not(.hide) { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; align-items: end; }
+  .konten > div > * { margin: 0; }
+  .konten > div > :is(h1, h2, p, .tabel, fieldset, table, div, .halaman, #daftarLokasi) { grid-column: 1 / -1; }
+  .konten > div > :is(button) { justify-self: start; }
+  #bMenu { display: none; position: sticky; top: 8px; z-index: 20; margin-bottom: 10px; }
+  @media (max-width: 860px) {
+    .app { display: block; }
+    #bMenu { display: inline-block; }
+    #samping { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(280px, 82vw); max-height: none; border-radius: 0 20px 20px 0; transform: translateX(-105%); transition: transform .2s; }
+    #samping.buka { transform: none; box-shadow: 0 0 0 100vmax #0006; }
+  }
+  .modal-foto { max-width: 100%; max-height: 60vh; border-radius: 12px; }
   #guru, #masuk, .kunci > div { background: #fff; border-radius: 24px; padding: clamp(18px, 5vw, 32px); box-shadow: 0 10px 30px #0f5e5618; text-align: center; }
   h1 { font-size: 1.35rem; margin: 12px 0; }
   h2 { font-size: 1.1rem; margin: 8px 0 0; }
@@ -70,7 +64,7 @@ addEventListener('message',function(e){
     <header style="text-align:center">
       <img id="logo" class="hide" alt="Logo instansi" style="max-width:110px; max-height:110px">
       <h2 id="sekolah"></h2>
-      <h1>e-Presensi Pegawai</h1>
+      <h1>Presensi Pegawai</h1>
       <div id="jam"></div>
       <div id="tgl"></div>
     </header>
@@ -90,7 +84,7 @@ addEventListener('message',function(e){
     <hr style="border:0; border-top:1px solid #e3eeec">
     <button class="alt" onclick="segarkan()">↻ Refresh</button>
     <button class="alt" id="bPenuh" onclick="kunciLayar()">⛶ Layar penuh</button>
-    <button class="alt" id="keAdmin" onclick="tampil('masuk')">Login admin </button>
+    <button class="alt" id="keAdmin" onclick="tampil('masuk')">Login admin</button>
   </section>
 
   <section id="masuk" class="hide">
@@ -102,8 +96,9 @@ addEventListener('message',function(e){
   </section>
 
   <section id="admin" class="hide">
-    <p id="siapa"></p>
-    <nav>
+    <button id="bMenu" class="alt" onclick="$('samping').classList.toggle('buka')">☰ Menu</button>
+    <div class="app">
+      <aside id="samping"><p id="siapa"></p><nav>
       <button onclick="menu('mGuru')">Data pegawai</button>
       <button onclick="menu('mJadwal')">Jadwal</button>
       <button onclick="menu('mHarian')">Rekap harian</button>
@@ -111,10 +106,13 @@ addEventListener('message',function(e){
       <button onclick="menu('mLokasi')">Lokasi</button>
       <button onclick="menu('mAdmin')">Administrator</button>
       <button onclick="menu('mSekolah')">Identitas</button>
-      <button onclick="menu('mTukin')">  </button>
+      <button onclick="menu('mTukin')">TUKIN</button>
       <button onclick="menu('mBackup')">Backup data</button>
       <button id="bLisensi" class="hide" onclick="menu('mLisensi')">Lisensi</button>
-    </nav>
+    </nav><button class="alt" onclick="logout()">Keluar</button></aside>
+      <div class="konten">
+    
+    
     <div id="mGuru"><h1>Data pegawai</h1>
     <input id="fNip" inputmode="numeric" placeholder="NIP">
     <input id="fNama" placeholder="Nama pegawai">
@@ -235,9 +233,16 @@ addEventListener('message',function(e){
       <input id="fRestore" type="file" accept=".json">
       <div id="bRestore"></div>
     </div>
-    <button class="alt" onclick="logout()">Keluar</button>
+    
+  </div>
+    </div>
   </section>
 </main>
+<div id="pratinjau" class="kunci hide" onclick="if (event.target === this) tutupFoto()"><div>
+  <p id="capFoto"></p>
+  <div id="isiFoto"></div>
+  <button class="alt utama" onclick="tutupFoto()">Tutup</button>
+</div></div>
 <div id="layar" class="kunci hide"><div>
   <h1>Layar terkunci</h1>
   <button class="utama" onclick="penuh()">Kembali ke layar penuh</button>
@@ -259,7 +264,7 @@ addEventListener('message',function(e){
 
   const info = t => { $('pesan').textContent = t; if (t) scrollTo(0, 0); };
   // GANTI dengan URL deployment Apps Script (berakhiran /exec)
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxmyqOAw3GshhgmNZrznCTeBE5H-qMnT5w42otDM8_5Ji58acgLbQ0FUOVtwMghrm8r/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzidYHEzVTsKEuSqWYqRBJB8RrMPlUkOwesGidXh2WoXaYrnzyKHL_5QYmbiGm52hB1/exec';
   async function panggil(fn, ...args) {
     info('Memproses…');
     let h;
@@ -283,6 +288,8 @@ addEventListener('message',function(e){
       document.querySelector(`nav button[onclick*="${m}"]`).classList.toggle('alt', m !== id);
     });
     info('');
+    $('samping').classList.remove('buka');
+    scrollTo(0, 0);
   }
   function tampil(id) {
     document.querySelector('main').classList.toggle('lebar', id === 'admin');
@@ -403,7 +410,7 @@ addEventListener('message',function(e){
     formAdmin();
     const gagal = [];
     for (const [nama, fn, gambar] of [
-      ['versi', 'versi', v => { if (v !== 20) throw new Error('versi lama'); }],
+      ['versi', 'versi', v => { if (v !== 21) throw new Error('versi lama'); }],
       ['data guru', 'daftarGuru', gambarGuru], ['jadwal', 'getJadwal', gambarJadwal],
       ['lokasi', 'getLokasi', gambarLokasi], ['hari libur', 'getLibur', gambarLibur],
       ['administrator', 'daftarAdmin', gambarAdmin], ['data atasan', 'getAtasan', isiAtasan]]) {
@@ -466,14 +473,7 @@ addEventListener('message',function(e){
     data.forEach(r => {
       const tr = $('tHarian').insertRow();
       r.slice(0, 6).forEach(x => sel(tr, x));
-      r.slice(6).forEach(url => {
-        if (!url) return sel(tr, '-');
-        const a = document.createElement('a');
-        a.href = url;
-        a.target = '_blank';
-        a.textContent = 'Lihat';
-        sel(tr, a);
-      });
+      r.slice(6).forEach((url, k) => sel(tr, url ? tombol('Lihat', () => lihatFoto(url, `${r[2]} - ${r[0]} (${k ? 'pulang' : r[5]})`)) : '-'));
       sel(tr, tombol('Edit', () => {
         $('eTgl').value = r[0];
         $('eNip').value = r[1];
@@ -774,6 +774,30 @@ addEventListener('message',function(e){
   async function unduhJadwal() {
     simpanFile(await panggil('unduhJadwal', token, $('jBulan').value, cetak('cj')));
   }
+  const cacheFoto = {};
+  async function lihatFoto(url, keterangan) {
+    $('capFoto').textContent = keterangan;
+    $('isiFoto').textContent = '';
+    $('pratinjau').classList.remove('hide');
+    try {
+      const f = cacheFoto[url] = cacheFoto[url] || await panggil('fotoPreview', token, url);
+      const alamat = `data:${f.tipe};base64,${f.data}`;
+      if (f.tipe.startsWith('image/')) {
+        const img = new Image();
+        img.className = 'modal-foto';
+        img.alt = keterangan;
+        img.src = alamat;
+        $('isiFoto').append(img);
+      } else {
+        const a = document.createElement('a');
+        a.href = alamat;
+        a.download = f.nama;
+        a.textContent = 'Unduh ' + f.nama;
+        $('isiFoto').append(a);
+      }
+    } catch (e) { tutupFoto(); }
+  }
+  function tutupFoto() { $('pratinjau').classList.add('hide'); }
   function simpanFile(f) {
     const a = document.createElement('a');
     a.href = `data:${f.tipe};base64,${f.data}`;
